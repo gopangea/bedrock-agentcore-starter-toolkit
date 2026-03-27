@@ -736,7 +736,8 @@ def invoke(
 
     # Handle dev mode - simple HTTP request to development server
     if dev_mode:
-        _invoke_dev_server(payload, port, session_id)
+        custom_headers = _parse_custom_headers(headers) if headers else {}
+        _invoke_dev_server(payload, port, session_id, custom_headers)
         return
 
     try:
@@ -1350,7 +1351,7 @@ def destroy(
         _handle_error(f"Destruction failed: {e}", e)
 
 
-def _invoke_dev_server(payload: str, port: int = 8080, session_id: str = None) -> None:
+def _invoke_dev_server(payload: str, port: int = 8080, session_id: str = None, custom_headers: dict = None) -> None:
     """Invoke local development server with simple HTTP request."""
     # Try to parse payload as JSON, fallback to wrapping in prompt
     try:
@@ -1370,6 +1371,8 @@ def _invoke_dev_server(payload: str, port: int = 8080, session_id: str = None) -
         "Accept": "text/event-stream, application/json",
         "x-amzn-bedrock-agentcore-runtime-session-id": session_id,
     }
+    if custom_headers:
+        headers.update(custom_headers)
 
     try:
         session = requests.Session()
